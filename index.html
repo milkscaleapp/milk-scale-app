@@ -1104,7 +1104,7 @@ async function refreshAccountStatus(){
 }
         function togglePasswordVisibility(id,button){const input=document.getElementById(id);if(!input||!button)return;const isHidden=input.type==='password';input.type=isHidden?'text':'password';const isVisible=input.type==='text';button.innerHTML=isVisible?'<i class="fa-solid fa-eye-slash"></i>':'<i class="fa-solid fa-eye"></i>';button.setAttribute('aria-label',isVisible?'पासवर्ड छिपाएँ':'पासवर्ड दिखाएँ');button.setAttribute('aria-pressed',String(isVisible));}
         function toggleProfileSettings(){const p=document.getElementById('profile-settings-panel');p.style.display=p.style.display==='none'?'block':'none';}
-        async async function saveProfileSettings(){
+        async function saveProfileSettings(){
  const name=document.getElementById('profile-edit-name').value.trim(),status=document.getElementById('profile-edit-status');
  try{const role=document.getElementById('profile-role-label').dataset.role||'customer';await window.MilkScaleAuth.updateProfileDetails(name,role);document.getElementById('edit-profile-modal').classList.remove('show');await refreshAccountStatus();notify('प्रोफाइल अपडेट हो गई।');}
  catch(e){status.innerText=e.message||'बदलाव सेव नहीं हुए।';}
