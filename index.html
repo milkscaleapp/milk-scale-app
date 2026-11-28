@@ -288,6 +288,9 @@
 .managed-file.missing{border:1px solid #ef4444!important;background:linear-gradient(145deg,#fef2f2,#e5e7eb)!important;box-shadow:0 4px 0 #fecaca,0 8px 14px rgba(239,68,68,.10)!important;}
 .photo-viewer-content img,.photo-viewer-fallback{width:min(92vw,520px)!important;height:min(72vh,680px)!important;max-height:72vh!important;border-radius:12px!important;object-fit:contain!important;}
 .settings-body{padding:18px}.settings-section{display:flex;flex-direction:column;gap:12px;max-width:560px;margin:0 auto;width:100%}.settings-section label{font-weight:700;color:#334155}.settings-id-row{padding:12px;border-radius:10px;background:#f1f5f9;color:#475569}.settings-id-row strong{color:#0f172a;letter-spacing:1px}
+
+/* Photo editing is available only from the full-screen viewer. */
+.profile-photo-button>i{display:none!important}
 </style>
 </head>
 <body>
@@ -439,7 +442,7 @@
             <button class="profile-edit-icon" onclick="openSettingsPage()" aria-label="Edit profile settings"><i class="fa-solid fa-pen"></i></button>
             <input id="profile-photo-input" type="file" accept="image/*" style="display:none" onchange="saveProfilePhoto(this)">
           </div></div>
-          <button class="profile-switch-button" id="profile-switch-button" onclick="switchProfileRole()"><span class="switch-label">Switch to Customer</span><i class="fa-solid fa-toggle-on switch-icon" aria-hidden="true"></i></button>
+          
           <button class="profile-settings" type="button" onclick="openSettingsPage()"><span><i class="fa-solid fa-gear"></i> Settings</span></button>
           <div class="auth-status" id="auth-status" aria-live="polite"></div><button class="logout-danger" id="auth-signout-btn" onclick="signOutAccount()"><i class="fa-solid fa-right-from-bracket"></i> लॉगआउट</button>
         </div>
