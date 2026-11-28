@@ -15,7 +15,7 @@ on:
       - "google-services.json"
       - ".github/workflows/build-apk.yml"
   push:
-    branches: ["main", "feature/full-dairy-management"]
+    branches: ["main", "feature/full-dairy-management", "development"]
     paths:
       - "index.html"
       - "src/**"

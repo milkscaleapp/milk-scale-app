@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+  <filter id="shadow" x="-35%" y="-30%" width="180%" height="190%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="19" result="blur"/>
+    <feOffset in="blur" dx="36" dy="49" result="offset"/>
+    <feComponentTransfer in="offset" result="dark">
+      <feFuncA type="linear" slope=".78"/>
+    </feComponentTransfer>
+    <feMerge><feMergeNode in="dark"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffffff"/>
+    <stop offset="1" stop-color="#f7f9ff"/>
+  </linearGradient>
+</defs>
+<g filter="url(#shadow)">
+  <rect x="276" y="248" width="472" height="622" rx="86" fill="url(#body)"/>
+  <rect x="278" y="868" width="468" height="5" rx="2.5" fill="#1266d9" opacity=".72"/>
+</g>
+<rect x="310" y="286" width="404" height="170" rx="48" fill="#061b50"/>
+<text x="512" y="415" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="126" font-weight="700" font-style="italic" letter-spacing="-5" fill="#ffffff">Milk</text>
+<g fill="#061b50">
+  <rect x="324" y="486" width="116" height="70" rx="25"/>
+  <rect x="454" y="486" width="116" height="70" rx="25"/>
+  <rect x="584" y="486" width="116" height="70" rx="25"/>
+  <rect x="324" y="577" width="116" height="70" rx="25"/>
+  <rect x="454" y="577" width="116" height="70" rx="25"/>
+  <rect x="584" y="577" width="116" height="161" rx="25"/>
+  <rect x="324" y="668" width="116" height="70" rx="25"/>
+  <rect x="454" y="668" width="116" height="70" rx="25"/>
+</g>
+<g fill="#ffffff">
+  <rect x="613" y="635" width="58" height="10" rx="5"/>
+  <rect x="613" y="660" width="58" height="10" rx="5"/>
+</g>
+</svg>
