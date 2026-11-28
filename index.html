@@ -296,7 +296,7 @@
 </style>
 </head>
 <body>
-    <div id="app-splash" aria-label="Milk Scale loading"><div class="splash-mark"><img src="./assets/milk-scale-icon.jpg" alt="Milk Scale"/></div><div class="splash-wordmark">Milk Scale</div><div class="splash-loader-wrap"><div class="splash-loader"><span id="splash-progress-bar"></span></div><div class="splash-percent" id="splash-progress-text">0%</div></div></div>
+    <div id="app-splash" aria-label="Milk Scale loading"><div class="splash-mark"><img src="./assets/milk-scale-icon.svg" alt="Milk Scale"/></div><div class="splash-wordmark">Milk Scale</div><div class="splash-loader-wrap"><div class="splash-loader"><span id="splash-progress-bar"></span></div><div class="splash-percent" id="splash-progress-text">0%</div></div></div>
     <header class="app-header"><div class="header-left"><button class="file-status-btn" id="header-file-btn" onclick="openBackupFiles()" aria-label="JSON files"><span class="header-file-icon-wrap"><i class="fa-solid fa-file-code"></i><span class="file-alert-dot" id="header-file-dot"></span></span><span id="header-file-name">JSON</span></button></div><button class="account-btn" onclick="openAccount()" aria-label="Account"><i class="fa-solid fa-user"></i></button></header>
     
     <div class="main-content">
@@ -1355,6 +1355,7 @@ function handleAppBack(){
             });
         }
         window.onload = async () => {
+            const splashStartedAt = Date.now();
             setupAuthKeyboardNavigation();
             const splashBar = document.getElementById('splash-progress-bar');
             const splashText = document.getElementById('splash-progress-text');
@@ -1370,6 +1371,8 @@ function handleAppBack(){
             } catch (error) {
                 console.error('Milk Scale startup failed:', error);
             } finally {
+                const remaining = Math.max(0, 3000 - (Date.now() - splashStartedAt));
+                if (remaining) await new Promise(resolve => setTimeout(resolve, remaining));
                 clearInterval(progressTimer);
                 if (splashBar) splashBar.style.width = '100%';
                 if (splashText) splashText.textContent = '100%';
