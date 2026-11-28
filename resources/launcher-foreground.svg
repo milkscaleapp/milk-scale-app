@@ -1,36 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
 <defs>
-  <filter id="shadow" x="-35%" y="-30%" width="180%" height="190%">
-    <feGaussianBlur in="SourceAlpha" stdDeviation="19" result="blur"/>
-    <feOffset in="blur" dx="36" dy="49" result="offset"/>
-    <feComponentTransfer in="offset" result="dark">
-      <feFuncA type="linear" slope=".78"/>
-    </feComponentTransfer>
-    <feMerge><feMergeNode in="dark"/><feMergeNode in="SourceGraphic"/></feMerge>
-  </filter>
-  <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#ffffff"/>
-    <stop offset="1" stop-color="#f7f9ff"/>
+  <linearGradient id="case" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#21d4f3"/>
+    <stop offset=".42" stop-color="#087fe8"/>
+    <stop offset="1" stop-color="#06358f"/>
   </linearGradient>
+  <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#031b4f"/>
+    <stop offset="1" stop-color="#052c70"/>
+  </linearGradient>
+  <linearGradient id="keys" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#75f0ff"/>
+    <stop offset="1" stop-color="#08a8ee"/>
+  </linearGradient>
+  <filter id="shadow" x="-35%" y="-35%" width="190%" height="200%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="20" result="blur"/>
+    <feOffset in="blur" dx="34" dy="48" result="offset"/>
+    <feComponentTransfer in="offset" result="shade"><feFuncA type="linear" slope=".72"/></feComponentTransfer>
+    <feMerge><feMergeNode in="shade"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
 </defs>
 <g filter="url(#shadow)">
-  <rect x="276" y="248" width="472" height="622" rx="86" fill="url(#body)"/>
-  <rect x="278" y="868" width="468" height="5" rx="2.5" fill="#1266d9" opacity=".72"/>
-</g>
-<rect x="310" y="286" width="404" height="170" rx="48" fill="#061b50"/>
-<text x="512" y="415" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="126" font-weight="700" font-style="italic" letter-spacing="-5" fill="#ffffff">Milk</text>
-<g fill="#061b50">
-  <rect x="324" y="486" width="116" height="70" rx="25"/>
-  <rect x="454" y="486" width="116" height="70" rx="25"/>
-  <rect x="584" y="486" width="116" height="70" rx="25"/>
-  <rect x="324" y="577" width="116" height="70" rx="25"/>
-  <rect x="454" y="577" width="116" height="70" rx="25"/>
-  <rect x="584" y="577" width="116" height="161" rx="25"/>
-  <rect x="324" y="668" width="116" height="70" rx="25"/>
-  <rect x="454" y="668" width="116" height="70" rx="25"/>
-</g>
-<g fill="#ffffff">
-  <rect x="613" y="635" width="58" height="10" rx="5"/>
-  <rect x="613" y="660" width="58" height="10" rx="5"/>
+  <rect x="276" y="190" width="472" height="690" rx="92" fill="url(#case)"/>
+  <rect x="310" y="226" width="404" height="190" rx="48" fill="url(#screen)" stroke="#3bdcf7" stroke-width="8"/>
+  <path d="M385 333h66M485 333h54M571 333h62" stroke="#20d8f5" stroke-width="18" stroke-linecap="round"/>
+  <rect x="322" y="462" width="104" height="92" rx="26" fill="url(#keys)"/>
+  <rect x="460" y="462" width="104" height="92" rx="26" fill="url(#keys)"/>
+  <rect x="598" y="462" width="104" height="92" rx="26" fill="url(#keys)"/>
+  <rect x="322" y="584" width="104" height="92" rx="26" fill="url(#keys)"/>
+  <rect x="460" y="584" width="104" height="92" rx="26" fill="url(#keys)"/>
+  <rect x="598" y="584" width="104" height="214" rx="26" fill="url(#keys)"/>
+  <rect x="322" y="706" width="104" height="92" rx="26" fill="url(#keys)"/>
+  <rect x="460" y="706" width="104" height="92" rx="26" fill="url(#keys)"/>
+  <path d="M650 646v84M628 668h44" stroke="#03458f" stroke-width="18" stroke-linecap="round"/>
 </g>
 </svg>
