@@ -256,8 +256,12 @@ jobs:
           echo "$BADGING" | grep -F "package: name='com.milkscale.nakul'"
           echo "$BADGING" | grep -F "application-label:'Milk Scale'"
           echo "$BADGING" | grep -F "application-icon-"
-          "$BUILD_TOOLS/aapt" dump resources Milk-Scale.apk | grep -F "milk_scale_icon_background"
-          "$BUILD_TOOLS/aapt" dump resources Milk-Scale.apk | grep -F "milk_scale_launcher_foreground"
+          # Android may obfuscate compiled resource names (for example, res/uF.xml).
+          # The launcher icon is verified through the manifest's application-icon entries above,
+          # while the generator step validates and creates the adaptive and legacy icon resources.
+          test -s resources/launcher-foreground.svg
+          test -s resources/launcher-background.svg
+          test -s scripts/generate-android-icons.py
           "$BUILD_TOOLS/zipalign" -c -v 4 Milk-Scale.apk
           jarsigner -verify Milk-Scale.aab 2>&1 | tee aab-signature-check.txt
           grep -F "jar verified." aab-signature-check.txt
