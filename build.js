@@ -45,7 +45,11 @@ esbuild.buildSync({
   platform: 'browser',
   format: 'iife',
   outfile: path.join(www, 'vendor', 'native-app.js'),
-  target: ['es2020']
+  target: ['es2020'],
+  define: {
+    __MILKSCALE_LIVE_VERSION__: JSON.stringify(process.env.MILKSCALE_LIVE_VERSION || 'local'),
+    __MILKSCALE_LIVE_TESTING__: JSON.stringify(process.env.MILKSCALE_LIVE_TESTING === 'true')
+  }
 });
 
 console.log('Built local Milk Scale web assets in www/.');
