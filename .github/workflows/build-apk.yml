@@ -1,33 +1,6 @@
-name: Build Milk Scale signed releases
+name: Build Milk Scale APK
 
 on:
-  pull_request:
-    branches: ["main"]
-    paths:
-      - "index.html"
-      - "src/**"
-      - "assets/**"
-      - "scripts/**"
-      - "firestore.rules"
-      - "package.json"
-      - "build.js"
-      - "capacitor.config.json"
-      - "google-services.json"
-      - ".github/workflows/build-apk.yml"
-  push:
-    branches: ["main", "test"]
-    paths:
-      - "index.html"
-      - "src/**"
-      - "assets/**"
-      - "scripts/**"
-      - "firestore.rules"
-      - "package.json"
-      - "build.js"
-      - ".github/workflows/validate-web.yml"
-      - "capacitor.config.json"
-      - "google-services.json"
-      - ".github/workflows/build-apk.yml"
   workflow_dispatch:
 
 permissions:
@@ -267,15 +240,35 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease bundleRelease
           cd ..
-          cp android/app/build/outputs/apk/release/*.apk Milk-Scale.apk
-          cp android/app/build/outputs/bundle/release/*.aab Milk-Scale.aab
+          case "${GITHUB_REF_NAME}" in
+            main)
+              APK_NAME="MilkScale.apk"
+              AAB_NAME="MilkScale.aab"
+              ;;
+            updated)
+              APK_NAME="MilkScale_Updated.apk"
+              AAB_NAME="MilkScale_Updated.aab"
+              ;;
+            test)
+              APK_NAME="MilkScale_Test.apk"
+              AAB_NAME="MilkScale_Test.aab"
+              ;;
+            *)
+              echo "Unsupported branch: ${GITHUB_REF_NAME}"
+              exit 1
+              ;;
+          esac
+          cp android/app/build/outputs/apk/release/*.apk "$APK_NAME"
+          cp android/app/build/outputs/bundle/release/*.aab "$AAB_NAME"
+          echo "APK_NAME=$APK_NAME" >> "$GITHUB_ENV"
+          echo "AAB_NAME=$AAB_NAME" >> "$GITHUB_ENV"
 
       - name: Verify APK signature, package ID, and launcher resources
         run: |
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           test -x "$BUILD_TOOLS/apksigner"
-          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs Milk-Scale.apk
-          BADGING="$("$BUILD_TOOLS/aapt" dump badging Milk-Scale.apk)"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs ${{ env.APK_NAME }}
+          BADGING="$("$BUILD_TOOLS/aapt" dump badging ${{ env.APK_NAME }})"
           echo "$BADGING" | grep -F "package: name='com.milkscale.nakul'"
           echo "$BADGING" | grep -F "application-label:'Milk Scale'"
           echo "$BADGING" | grep -F "application-icon-"
@@ -285,14 +278,14 @@ jobs:
           test -s resources/launcher-foreground.svg
           test -s resources/launcher-background.svg
           test -s scripts/generate-android-icons.py
-          "$BUILD_TOOLS/zipalign" -c -v 4 Milk-Scale.apk
-          jarsigner -verify Milk-Scale.aab 2>&1 | tee aab-signature-check.txt
+          "$BUILD_TOOLS/zipalign" -c -v 4 ${{ env.APK_NAME }}
+          jarsigner -verify ${{ env.AAB_NAME }} 2>&1 | tee aab-signature-check.txt
           grep -F "jar verified." aab-signature-check.txt
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Milk-Scale-production-release
+          name: MilkScale-${{ github.ref_name }}-Build
           path: |
-            Milk-Scale.apk
-            Milk-Scale.aab
+            ${{ env.APK_NAME }}
+            ${{ env.AAB_NAME }}
           if-no-files-found: error
