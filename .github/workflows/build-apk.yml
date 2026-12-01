@@ -1,21 +1,14 @@
-name: Build Milk Scale signed releases
+name: Build Milk Scale APK
 
 on:
-  push:
-    branches: ["main"]
-    paths:
-      - "index.html"
-      - "package.json"
-      - "build.js"
-      - ".github/workflows/validate-web.yml"
-      - "capacitor.config.json"
-      - ".github/workflows/build-apk.yml"
-      - "resources/**"
-      - "scripts/**"
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: milk-scale-release-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   release:
@@ -50,16 +43,119 @@ jobs:
       - name: Prepare web assets
         run: npm run build
 
+      - name: Validate inline application JavaScript
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const blocks = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+          let checked = 0;
+          for (let i = 0; i < blocks.length; i++) {
+            const attrs = blocks[i][1] || '';
+            const code = blocks[i][2] || '';
+            if (!code.trim() || /\bsrc\s*=/.test(attrs)) continue;
+            if (/\btype\s*=\s*["']module["']/.test(attrs)) continue;
+            new Function(code);
+            checked++;
+          }
+          if (!checked) throw new Error('No inline application scripts were validated');
+          console.log('Validated ' + checked + ' inline JavaScript block(s).');
+          NODE
+
       - name: Add and sync Android platform
         run: |
           npx cap add android
           npx cap sync android
 
-      - name: Generate Milk Scale Android launcher icons
+      - name: Generate Milk Scale launcher icons
         run: |
-          sudo apt-get update
-          sudo apt-get install -y python3-cairosvg python3-pil
-          python3 scripts/generate-android-icons.py
+          python3 -m venv .icon-venv
+          .icon-venv/bin/pip install --quiet cairosvg pillow
+          .icon-venv/bin/python scripts/generate-android-icons.py
+
+      - name: Force Milk Scale app launcher icon and validate package identity
+        run: |
+          python3 - <<'PY'
+          import json
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          config = json.loads(Path("capacitor.config.json").read_text())
+          firebase = json.loads(Path("google-services.json").read_text())
+          package_id = config["appId"]
+          if package_id != "com.milkscale.nakul":
+              raise SystemExit(f"Unexpected Capacitor appId: {package_id}")
+          firebase_ids = {
+              client.get("client_info", {}).get("android_client_info", {}).get("package_name")
+              for client in firebase.get("client", [])
+          }
+          if package_id not in firebase_ids:
+              raise SystemExit(f"Firebase package IDs {firebase_ids} do not contain {package_id}")
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          tree = ET.parse(manifest)
+          root = tree.getroot()
+          ns = "{http://schemas.android.com/apk/res/android}"
+          app = root.find("application")
+          if app is None:
+              raise SystemExit("AndroidManifest.xml has no application element")
+          app.set(ns + "icon", "@mipmap/ic_launcher")
+          app.set(ns + "roundIcon", "@mipmap/ic_launcher_round")
+          app.set(ns + "label", "Milk Scale")
+          tree.write(manifest, encoding="utf-8", xml_declaration=True)
+          print(f"Verified package ID {package_id}; set Milk Scale launcher and round icons.")
+          PY
+
+      - name: Set light Milk Scale launch screen background
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          for path in (
+              Path("android/app/src/main/res/values/styles.xml"),
+              Path("android/app/src/main/res/values-v31/styles.xml"),
+          ):
+              if not path.exists():
+                  continue
+              source = path.read_text()
+              def update_style(match):
+                  name, attrs, body = match.group(1), match.group(2), match.group(3)
+                  if "android:windowBackground" not in body:
+                      body += '\n        <item name="android:windowBackground">#F8FBFF</item>'
+                  if "Launch" in name and "windowSplashScreenBackground" not in body:
+                      body += '\n        <item name="windowSplashScreenBackground">#F8FBFF</item>'
+                  if "Launch" in name and "windowSplashScreenAnimatedIcon" not in body:
+                      body += '\n        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>'
+                  return '<style name="' + name + '"' + attrs + '>' + body + '</style>'
+              source = re.sub(r'<style name="([^"]+)"([^>]*)>(.*?)</style>', update_style, source, flags=re.S)
+              path.write_text(source)
+          PY
+
+      - name: Configure Firebase for Android
+        run: |
+          test -s google-services.json
+          cp google-services.json android/app/google-services.json
+          python3 - <<'PY'
+          from pathlib import Path
+
+          root = Path("android/build.gradle")
+          root_text = root.read_text()
+          dependency = "classpath 'com.google.gms:google-services:4.4.2'"
+          if dependency not in root_text:
+              marker = "dependencies {"
+              if marker not in root_text:
+                  raise SystemExit("Could not find root Gradle dependencies block")
+              root_text = root_text.replace(marker, marker + "\n        " + dependency, 1)
+              root.write_text(root_text)
+
+          app = Path("android/app/build.gradle")
+          app_text = app.read_text()
+          plugin = "apply plugin: 'com.google.gms.google-services'"
+          if plugin not in app_text:
+              app.write_text(app_text.rstrip() + "\n\n" + plugin + "\n")
+          PY
 
       - name: Set Android version code for upgrade installs
         env:
@@ -143,11 +239,53 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease bundleRelease
+          cd ..
+          case "${GITHUB_REF_NAME}" in
+            main)
+              APK_NAME="MilkScale.apk"
+              AAB_NAME="MilkScale.aab"
+              ;;
+            updated)
+              APK_NAME="MilkScale_Updated.apk"
+              AAB_NAME="MilkScale_Updated.aab"
+              ;;
+            test)
+              APK_NAME="MilkScale_Test.apk"
+              AAB_NAME="MilkScale_Test.aab"
+              ;;
+            *)
+              echo "Unsupported branch: ${GITHUB_REF_NAME}"
+              exit 1
+              ;;
+          esac
+          cp android/app/build/outputs/apk/release/*.apk "$APK_NAME"
+          cp android/app/build/outputs/bundle/release/*.aab "$AAB_NAME"
+          echo "APK_NAME=$APK_NAME" >> "$GITHUB_ENV"
+          echo "AAB_NAME=$AAB_NAME" >> "$GITHUB_ENV"
+
+      - name: Verify APK signature, package ID, and launcher resources
+        run: |
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -x "$BUILD_TOOLS/apksigner"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs ${{ env.APK_NAME }}
+          BADGING="$("$BUILD_TOOLS/aapt" dump badging ${{ env.APK_NAME }})"
+          echo "$BADGING" | grep -F "package: name='com.milkscale.nakul'"
+          echo "$BADGING" | grep -F "application-label:'Milk Scale'"
+          echo "$BADGING" | grep -F "application-icon-"
+          # Android may obfuscate compiled resource names (for example, res/uF.xml).
+          # The launcher icon is verified through the manifest's application-icon entries above,
+          # while the generator step validates and creates the adaptive and legacy icon resources.
+          test -s resources/launcher-foreground.svg
+          test -s resources/launcher-background.svg
+          test -s scripts/generate-android-icons.py
+          "$BUILD_TOOLS/zipalign" -c -v 4 ${{ env.APK_NAME }}
+          jarsigner -verify ${{ env.AAB_NAME }} 2>&1 | tee aab-signature-check.txt
+          grep -F "jar verified." aab-signature-check.txt
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Milk-Scale-production-release
+          name: MilkScale-${{ github.ref_name }}-Build
           path: |
-            android/app/build/outputs/apk/release/*.apk
-            android/app/build/outputs/bundle/release/*.aab
+            ${{ env.APK_NAME }}
+            ${{ env.AAB_NAME }}
           if-no-files-found: error
