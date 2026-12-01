@@ -20,6 +20,11 @@ def render(size):
 
 RES.mkdir(parents=True, exist_ok=True)
 
+# High-resolution artwork for Android 12+ system splash screen.
+splash_folder = RES / "drawable-nodpi"
+splash_folder.mkdir(parents=True, exist_ok=True)
+render(1024).save(splash_folder / "milk_scale_splash.png")
+
 # Use complete, single-image launcher icons rather than Android adaptive
 # foreground/background layers. This keeps the full artwork together.
 adaptive = RES / "mipmap-anydpi-v26"
