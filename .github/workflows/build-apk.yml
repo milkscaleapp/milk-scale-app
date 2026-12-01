@@ -1,6 +1,9 @@
 name: Build Milk Scale APK
 
 on:
+  push:
+    branches:
+      - test
   workflow_dispatch:
 
 permissions:
