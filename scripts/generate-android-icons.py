@@ -20,10 +20,26 @@ def render(size):
 
 RES.mkdir(parents=True, exist_ok=True)
 
-# High-resolution artwork for Android 12+ system splash screen.
+# Android 12+ system splash screen: use a padded, rounded version so
+# the system's splash-icon viewport does not make the calculator look zoomed.
 splash_folder = RES / "drawable-nodpi"
 splash_folder.mkdir(parents=True, exist_ok=True)
-render(1024).save(splash_folder / "milk_scale_splash.png")
+master = render(1024)
+canvas = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
+art_size = 700
+art = master.resize((art_size, art_size), Image.Resampling.LANCZOS)
+offset = (1024 - art_size) // 2
+canvas.alpha_composite(art, (offset, offset))
+
+# Round the outer silhouette of the splash artwork, retaining transparency
+# in the corners so it appears soft on the system's light splash background.
+from PIL import ImageDraw
+mask = Image.new("L", (1024, 1024), 0)
+draw = ImageDraw.Draw(mask)
+draw.rounded_rectangle((offset, offset, offset + art_size - 1, offset + art_size - 1),
+                       radius=150, fill=255)
+canvas.putalpha(Image.composite(canvas.getchannel("A"), Image.new("L", (1024, 1024), 0), mask))
+canvas.save(splash_folder / "milk_scale_splash.png")
 
 # Use complete, single-image launcher icons rather than Android adaptive
 # foreground/background layers. This keeps the full artwork together.
