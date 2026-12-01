@@ -275,8 +275,7 @@ jobs:
           # Android may obfuscate compiled resource names (for example, res/uF.xml).
           # The launcher icon is verified through the manifest's application-icon entries above,
           # while the generator step validates and creates the adaptive and legacy icon resources.
-          test -s resources/launcher-foreground.svg
-          test -s resources/launcher-background.svg
+          test -s assets/milk-scale-icon.svg
           test -s scripts/generate-android-icons.py
           "$BUILD_TOOLS/zipalign" -c -v 4 ${{ env.APK_NAME }}
           jarsigner -verify ${{ env.AAB_NAME }} 2>&1 | tee aab-signature-check.txt
